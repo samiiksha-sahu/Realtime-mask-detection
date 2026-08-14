@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vision3D-Pro: Immersive Mask Detection Workspace</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- TensorFlow.js and BlazeFace CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.0.7/dist/blazeface.min.js"></script>
+</head>
+<body>
+    <!-- The Main Immersive Camera Viewport (Full Screen Background) -->
+    <div class="viewport-container">
+        <video id="webcam" autoplay playsinline muted width="640" height="480"></video>
+        <canvas id="output-canvas"></canvas>
+        
+        <!-- Overlay placeholder when camera is inactive -->
+        <div class="overlay-placeholder" id="overlay-placeholder">
+            <div class="placeholder-icon">📸</div>
+            <h3>Webcam Stream Offline</h3>
+            <p>Click "Start Detector" in the control panel to begin scanning.</p>
+        </div>
+    </div>
+
+    <!-- Floating Top Header Ribbon -->
+    <header class="top-status-bar floating-widget">
+        <div class="logo-area">
+            <span class="logo-icon">🛡️</span>
+            <div class="logo-text">
+                <h1>Vision3D Pro</h1>
+                <p>Real-Time Mask Detection Engine</p>
+            </div>
+        </div>
+        <div class="engine-info">
+            <span class="badge">BlazeFace v1</span>
+            <span class="badge">MobileNetV2</span>
+            <span class="badge" id="badge-engine">WebGL Active</span>
+        </div>
+    </header>
+
+    <!-- Floating Control Panel (Left Side) -->
+    <section class="controls-panel floating-widget">
+        <div class="widget-header">
+            <h2>System Control</h2>
+        </div>
+        <div class="control-actions">
+            <button id="btn-toggle-camera" class="btn btn-primary" disabled>
+                <span class="btn-icon">📹</span>
+                <span class="btn-text">Start Detector</span>
+            </button>
+            <div class="status-indicator">
+                <span class="status-dot status-loading" id="status-dot"></span>
+                <span class="status-label" id="status-text">Initializing Models...</span>
+            </div>
+            <div id="debug-error-log" class="hidden" style="color: #f43f5e; font-size: 11px; font-family: monospace; max-width: 220px; word-break: break-all; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;"></div>
+        </div>
+    </section>
+
+    <!-- Floating Diagnostics Panel (Bottom Right) -->
+    <section class="diagnostics-panel floating-widget">
+        <div class="widget-header">
+            <h2>Telemetry & Diagnostics</h2>
+        </div>
+        <div class="diagnostics-layout">
+            <div class="cropped-face-container">
+                <span class="crop-placeholder" id="crop-placeholder">Cropped Face</span>
+                <canvas id="canvas-crop" width="224" height="224" class="hidden"></canvas>
+            </div>
+            
+            <div class="telemetry-stats">
+                <div class="tel-row">
+                    <span class="tel-label">FPS:</span>
+                    <span class="tel-value" id="stat-fps">0</span>
+                </div>
+                <div class="tel-row">
+                    <span class="tel-label">LATENCY:</span>
+                    <span class="tel-value" id="stat-latency">0 ms</span>
+                </div>
+                <div class="tel-row">
+                    <span class="tel-label">FACES:</span>
+                    <span class="tel-value" id="stat-faces">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Predictions Panel (Bottom Left) -->
+    <section class="predictions-panel floating-widget">
+        <div class="widget-header">
+            <h2>Classifier Inference</h2>
+        </div>
+        <div class="predictions-bars">
+            <div class="bar-row">
+                <span class="label">Mask On</span>
+                <div class="progress-container">
+                    <div class="progress-bar progress-success" id="bar-mask-on" style="width: 0%;"></div>
+                </div>
+                <span class="percentage" id="val-mask-on">0%</span>
+            </div>
+            <div class="bar-row">
+                <span class="label">No Mask</span>
+                <div class="progress-container">
+                    <div class="progress-bar progress-danger" id="bar-no-mask" style="width: 0%;"></div>
+                </div>
+                <span class="percentage" id="val-no-mask">0%</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
